@@ -1,10 +1,16 @@
 import { createStore, produce } from "solid-js/store";
 
-import { queueItems, type Mode, type QueueItem } from "./data";
+import {
+  COMPOSER,
+  queueItems,
+  type ComposerAct,
+  type ComposerSpec,
+  type Mode,
+  type QueueItem,
+} from "./data";
 
 export type Verdict = "ok" | "no";
 export type QueueFilter = "pending" | "accepted" | "discarded" | "all";
-export type RunMode = "single" | "fork" | "duel";
 
 /**
  * Ephemeral view state only. Anything that outlives a session — verdicts,
@@ -17,7 +23,8 @@ export interface UiState {
   queue: Record<string, Verdict>;
   /** Index into `papers` of the node selected in the relevance graph. */
   sel: number;
-  run: RunMode;
+  /** Selected dispatch act per tab; absent means the tab's first act. */
+  acts: Partial<Record<Mode, string>>;
   draft: string;
   /** Mirrors the OS window state so the titlebar can show the right glyph. */
   maximized: boolean;
@@ -35,10 +42,14 @@ export const [ui, setUi] = createStore<UiState>({
   qFilter: "pending",
   queue: {},
   sel: 2,
-  run: "single",
+  acts: {},
   draft: "",
   maximized: false,
 });
+
+export function setAct(key: string): void {
+  setUi("acts", ui.mode, key);
+}
 
 export function setVerdict(id: string, verdict: Verdict): void {
   setUi("queue", id, verdict);
@@ -79,4 +90,14 @@ export function pendingCount(): number {
 
 export function acceptedCount(): number {
   return queueItems.filter((q) => ui.queue[q.id] === "ok").length;
+}
+
+/** The composer spec for the active tab, plus the act currently selected on it. */
+export function composer(): { spec: ComposerSpec; act: ComposerAct } {
+  const spec = COMPOSER[ui.mode];
+  const key = ui.acts[ui.mode];
+  return {
+    spec,
+    act: spec.acts.find((a) => a.key === key) ?? spec.acts[0],
+  };
 }

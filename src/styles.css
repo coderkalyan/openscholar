@@ -221,12 +221,14 @@
     @apply cursor-pointer border-[1.5px] border-ink px-[10px] py-[3px] text-[9px] tracking-[0.1em] uppercase hover:bg-ink hover:text-paper;
   }
 
+  /* Accept and Discard share a width so the two states of a card do not
+     reflow the row underneath them. */
   .os-btn-accept {
-    @apply bg-amber-soft;
+    @apply min-w-[78px] bg-amber-soft px-2 text-center;
   }
 
   .os-btn-ghost {
-    @apply cursor-pointer border-[1.5px] border-ink/45 px-[10px] py-[3px] text-[9px] tracking-[0.1em] text-ink-mute uppercase hover:border-ink hover:text-ink;
+    @apply min-w-[78px] cursor-pointer border-[1.5px] border-ink/45 px-2 py-[3px] text-center text-[9px] tracking-[0.1em] text-ink-mute uppercase hover:border-ink hover:text-ink;
   }
 
   .os-btn:disabled,
@@ -248,6 +250,12 @@
 
   .os-prose {
     @apply font-serif text-[14px] leading-[1.38] [text-wrap:pretty];
+  }
+
+  /* One line, clipped. Cards stay a fixed height so the list scans as a list;
+     the full text belongs to whatever opens the paper. */
+  .os-summary {
+    @apply mt-[2px] block w-full truncate font-serif text-[14px] leading-[1.38];
   }
 
   /* ── explore: reading list ───────────────────────────────────────────── */
@@ -275,6 +283,31 @@
 
   .os-queue-card[data-verdict="no"] .os-title {
     @apply line-through;
+  }
+
+  /* Icon, agent's take, Discuss — the take is the column that gives up width. */
+  .os-agentline {
+    @apply mt-[3px] grid grid-cols-[14px_minmax(0,1fr)_auto] items-center gap-[7px];
+  }
+
+  .os-agent-icon {
+    @apply h-[13px] w-[13px] text-accent;
+  }
+
+  .os-agent-note {
+    @apply min-w-0 truncate text-[10.5px] leading-[1.45] text-ink-soft;
+  }
+
+  .os-discuss {
+    @apply flex min-w-[78px] cursor-pointer items-center justify-center gap-1 border-[1.5px] border-ink bg-paper px-2 py-[3px] text-[9px] tracking-[0.1em] whitespace-nowrap uppercase hover:bg-ink hover:text-paper;
+  }
+
+  .os-discuss:disabled {
+    @apply cursor-not-allowed opacity-40 hover:bg-paper hover:text-ink;
+  }
+
+  .os-arrow {
+    @apply h-[11px] w-[11px];
   }
 
   .os-queue-actions {
@@ -328,7 +361,7 @@
   }
 
   .os-gnode-label {
-    @apply bg-card px-[3px] py-px text-center text-[9px] leading-[1.25] opacity-70;
+    @apply bg-card px-[3px] py-px text-center text-[9px] leading-[1.25] opacity-[0.72];
   }
 
   .os-gnode[aria-selected="true"] .os-gnode-label {
@@ -395,9 +428,5 @@
 
   .os-send:disabled {
     @apply cursor-not-allowed opacity-40;
-  }
-
-  .os-hints {
-    @apply flex flex-wrap gap-[14px] border-t border-dotted border-ink/30 bg-paper px-4 py-[6px] text-[8.5px] tracking-[0.12em] text-ink-mute uppercase;
   }
 }

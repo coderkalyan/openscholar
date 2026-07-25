@@ -6,27 +6,9 @@ import {
   startResize,
   type ResizeEdge,
 } from "../api/window";
-import { NAV_MODES, RUN_MODES, SLASH_COMMANDS } from "../data";
-import { pendingCount, setUi, ui, type RunMode } from "../ui";
+import { NAV_MODES } from "../data";
+import { composer, pendingCount, setAct, setUi, ui } from "../ui";
 import { Explore } from "./Explore";
-
-const PLACEHOLDERS: Record<RunMode, string> = {
-  single: "ask, argue, or capture a thought…",
-  fork: "a question worth three agents…",
-  duel: "a claim you want attacked…",
-};
-
-const DISPATCH_NOTES: Record<RunMode, string> = {
-  single: "one agent, inline",
-  fork: "grows a branch set in the thread",
-  duel: "grows a duel in the thread",
-};
-
-const RUN_LABELS: Record<RunMode, string> = {
-  single: "Run",
-  fork: "Fork",
-  duel: "Duel",
-};
 
 /** Edges that drive manual resizing, since the window is undecorated. */
 const RESIZE_EDGES: ResizeEdge[] = [
@@ -125,20 +107,20 @@ function Composer() {
   return (
     <div class="os-composer">
       <div class="os-dispatch">
-        <span class="os-dispatch-label">Dispatch</span>
-        <For each={RUN_MODES}>
-          {(r) => (
+        <span class="os-dispatch-label">{composer().spec.label}</span>
+        <For each={composer().spec.acts}>
+          {(a) => (
             <button
               class="os-runmode"
-              aria-pressed={r.key === ui.run ? "true" : "false"}
-              onClick={() => setUi("run", r.key)}
+              aria-pressed={a.key === composer().act.key ? "true" : "false"}
+              onClick={() => setAct(a.key)}
             >
-              {r.label}
+              {a.label}
             </button>
           )}
         </For>
         <span class="os-divider" />
-        <For each={SLASH_COMMANDS}>
+        <For each={composer().spec.cmds}>
           {(cmd) => (
             <button
               class="os-slash"
@@ -151,7 +133,6 @@ function Composer() {
             </button>
           )}
         </For>
-        <span class="os-meta ml-auto text-[8.5px]">{DISPATCH_NOTES[ui.run]}</span>
       </div>
       <div class="os-prompt">
         <span class="os-caret">›</span>
@@ -159,18 +140,16 @@ function Composer() {
           ref={input}
           class="os-input"
           value={ui.draft}
-          placeholder={PLACEHOLDERS[ui.run]}
+          placeholder={composer().act.placeholder}
           onInput={(e) => setUi("draft", e.currentTarget.value)}
         />
-        <button class="os-send" disabled title="Thread is not implemented yet">
-          {RUN_LABELS[ui.run]} ⏎
+        <button
+          class="os-send"
+          disabled
+          title="Retrieval is not implemented yet"
+        >
+          {composer().act.btn} ⏎
         </button>
-      </div>
-      <div class="os-hints">
-        <span>⌘K commands</span>
-        <span>⇧⌘F fork here</span>
-        <span>⇧⌘D duel here</span>
-        <span class="ml-auto">248 items · §2 live · 2 agents</span>
       </div>
     </div>
   );

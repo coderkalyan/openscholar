@@ -17,6 +17,7 @@ import {
   ui,
   visibleQueue,
 } from "../ui";
+import { ArrowRight, GraduationCap } from "./icons";
 
 function QueueCard(props: { item: QueueItem }) {
   const verdict = () => ui.queue[props.item.id];
@@ -27,7 +28,18 @@ function QueueCard(props: { item: QueueItem }) {
       <p class="os-byline">
         {props.item.authors} · {props.item.venue}
       </p>
-      <p class="os-prose mt-[2px]">{props.item.why}</p>
+      <p class="os-summary">{props.item.why}</p>
+      <div class="os-agentline">
+        <GraduationCap />
+        <p class="os-agent-note">{props.item.agent}</p>
+        <button
+          class="os-discuss"
+          disabled
+          title="Thread is not implemented yet"
+        >
+          Discuss <ArrowRight />
+        </button>
+      </div>
       <div class="os-queue-actions">
         <a class="os-doi" href="#">
           {props.item.doi}

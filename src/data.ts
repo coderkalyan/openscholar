@@ -31,7 +31,10 @@ export interface QueueItem {
   doi: string;
   status: string;
   tags: string[];
+  /** Neutral one-line summary of the result itself. Truncated in the card. */
   why: string;
+  /** The reading agent's take on why it matters here. Truncated in the card. */
+  agent: string;
 }
 
 export const NAV_MODES: NavMode[] = [
@@ -152,7 +155,9 @@ export const queueItems: QueueItem[] = [
     doi: "doi:10.1038/s41593-018-0108-2",
     status: "in library · unread",
     tags: ["q-bio.NC", "replay", "blocks §2"],
-    why: "Reactivation follows an external cue rather than a staleness ranking — the one result in your library the refresh account has to explain away.",
+    why: "Grid and place cell replay is coordinated during rest, and remote place representations reactivate when an external sensory cue is presented.",
+    agent:
+      "The one result in your library the refresh account has to explain away — cue, not staleness, sets the schedule. Blocks §2 until you read it.",
   },
   {
     id: "q2",
@@ -163,7 +168,9 @@ export const queueItems: QueueItem[] = [
     doi: "doi:10.1038/s41593-018-0232-z",
     status: "cited ×4",
     tags: ["q-bio.NC", "gain × need"],
-    why: "Origin of the gain × need utility §2 rests on; the need term is the piece that maps onto the SR.",
+    why: "Replay order is predicted by the utility of a memory access, factored into a gain term and a need term.",
+    agent:
+      "Source of the framing §2 rests on. The need term is the half that maps onto the SR — reread before you narrow the claim.",
   },
   {
     id: "q3",
@@ -175,7 +182,9 @@ export const queueItems: QueueItem[] = [
     doi: "doi:10.1038/s41467-020-17866-1",
     status: "not in library",
     tags: ["cs.LG", "q-bio.NC"],
-    why: "Generative replay as a refresh mechanism in ML — the engineering echo the discussion would run outward to.",
+    why: "A generative model replays internally sampled experience, letting a network learn new tasks without storing old data.",
+    agent:
+      "Not in your library. Refresh appearing independently in engineering is the strongest version of your discussion section.",
   },
   {
     id: "q4",
@@ -186,7 +195,9 @@ export const queueItems: QueueItem[] = [
     doi: "doi:10.48550/arXiv.1511.05952",
     status: "in library · skimmed",
     tags: ["cs.LG", "TD framing"],
-    why: "The TD-error framing branch B died on. Precedent, not support.",
+    why: "Sampling transitions in proportion to TD error rather than uniformly makes replay-based learning substantially faster.",
+    agent:
+      "The framing branch B died on. Cite as precedent, not as support — the ordering it predicts is the one your data contradicts.",
   },
   {
     id: "q5",
@@ -197,7 +208,9 @@ export const queueItems: QueueItem[] = [
     doi: "doi:10.1038/nn.4650",
     status: "cited ×3",
     tags: ["q-bio.NC", "SR"],
-    why: "Carries the successor-representation half of the identity on its own — occupancy, not distance.",
+    why: "Hippocampal place fields are better described as predictive successor representations than as spatial distance codes.",
+    agent:
+      "Carries the SR half of the identity on its own. Already cited three times; the safest load-bearing reference you have.",
   },
   {
     id: "q6",
@@ -208,14 +221,124 @@ export const queueItems: QueueItem[] = [
     doi: "doi:10.1038/s41562-017-0180-8",
     status: "cited ×1",
     tags: ["q-bio.NC", "thin support"],
-    why: "One behavioural study currently holding a framework claim; the ledger flagged it as thin.",
+    why: "Human behavioural revaluation data are consistent with learning a successor representation rather than a full model.",
+    agent:
+      "One behavioural study currently holding a framework claim. The ledger flagged §2 as thin here — either widen or narrow the wording.",
   },
 ];
 
-export const RUN_MODES = [
-  { key: "single", label: "answer" },
-  { key: "fork", label: "fork ×3" },
-  { key: "duel", label: "duel" },
-] as const;
+/** One dispatch mode within a composer — what the send button will actually do. */
+export interface ComposerAct {
+  key: string;
+  label: string;
+  /** Send-button label. */
+  btn: string;
+  placeholder: string;
+}
 
-export const SLASH_COMMANDS = ["/cite", "/contradict", "/manuscript", "/todo"];
+export interface ComposerSpec {
+  /** Left-hand label on the dispatch row: what dispatching means on this tab. */
+  label: string;
+  acts: ComposerAct[];
+  cmds: string[];
+}
+
+/** The composer is per-tab: Explore fetches cards, Thread runs agents. */
+export const COMPOSER: Record<Mode, ComposerSpec> = {
+  graph: {
+    label: "Fetch",
+    acts: [
+      {
+        key: "find",
+        label: "find",
+        btn: "Fetch",
+        placeholder: "papers on… an author, a method, a DOI…",
+      },
+      {
+        key: "counter",
+        label: "counter-evidence",
+        btn: "Scan",
+        placeholder: "a claim to find counter-evidence for…",
+      },
+      {
+        key: "outward",
+        label: "outward",
+        btn: "Follow",
+        placeholder: "a paper to follow forward or back…",
+      },
+    ],
+    cmds: ["/doi", "/author", "/since"],
+  },
+  thread: {
+    label: "Dispatch",
+    acts: [
+      {
+        key: "single",
+        label: "answer",
+        btn: "Run",
+        placeholder: "ask, argue, or capture a thought…",
+      },
+      {
+        key: "fork",
+        label: "fork ×3",
+        btn: "Fork",
+        placeholder: "a question worth three agents…",
+      },
+      {
+        key: "duel",
+        label: "duel",
+        btn: "Duel",
+        placeholder: "a claim you want attacked…",
+      },
+    ],
+    cmds: ["/cite", "/contradict", "/manuscript", "/todo"],
+  },
+  standing: {
+    label: "Ask the board",
+    acts: [
+      {
+        key: "ask",
+        label: "ask",
+        btn: "Answer",
+        placeholder: "what has changed since week 26…",
+      },
+      {
+        key: "sweep",
+        label: "sweep",
+        btn: "Sweep",
+        placeholder: "a set of claims to re-check…",
+      },
+      {
+        key: "plan",
+        label: "plan",
+        btn: "Plan",
+        placeholder: "a goal to break into todos…",
+      },
+    ],
+    cmds: ["/stale", "/blocked", "/todo"],
+  },
+  draft: {
+    label: "Revise",
+    acts: [
+      {
+        key: "revise",
+        label: "revise",
+        btn: "Suggest",
+        placeholder: "how §2 should read instead…",
+      },
+      {
+        key: "support",
+        label: "support",
+        btn: "Find",
+        placeholder: "a sentence that needs a source…",
+      },
+      {
+        key: "check",
+        label: "check",
+        btn: "Check",
+        placeholder: "ask what is unsupported…",
+      },
+    ],
+    cmds: ["\\cite", "\\evidence", "\\claim"],
+  },
+};
