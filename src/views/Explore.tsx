@@ -1,17 +1,24 @@
-import { For, Show } from "solid-js";
+import { For, Show, createMemo, onMount } from "solid-js";
+import { openUrl } from "@tauri-apps/plugin-opener";
 
 import {
-  clusterColors,
-  edgePairs,
-  papers,
-  type Paper,
-  type QueueItem,
-} from "../data";
+  byline,
+  doiLabel,
+  paperUrl,
+  venueLine,
+  type Candidate,
+} from "../api/agent";
+import { inTauri } from "../api/window";
+import { clusterColors, edgePairs, papers, type Paper } from "../data";
 import {
   acceptedCount,
+  agent,
+  cancelActiveRun,
   clearVerdict,
   pendingCount,
   QUEUE_FILTERS,
+  refreshAgentStatus,
+  run,
   setUi,
   setVerdict,
   ui,
@@ -19,19 +26,22 @@ import {
 } from "../ui";
 import { ArrowRight, GraduationCap } from "./icons";
 
-function QueueCard(props: { item: QueueItem }) {
+function QueueCard(props: { item: Candidate }) {
   const verdict = () => ui.queue[props.item.id];
+  const paper = () => props.item.paper;
+  const href = () => paperUrl(paper());
 
   return (
     <article class="os-queue-card" data-verdict={verdict()}>
-      <h3 class="os-title">{props.item.title}</h3>
+      <h3 class="os-title">{paper().title}</h3>
       <p class="os-byline">
-        {props.item.authors} · {props.item.venue}
+        {byline(paper())}
+        <Show when={venueLine(paper())}>{(line) => <> · {line()}</>}</Show>
       </p>
       <p class="os-summary">{props.item.why}</p>
       <div class="os-agentline">
         <GraduationCap />
-        <p class="os-agent-note">{props.item.agent}</p>
+        <p class="os-agent-note">{props.item.agentNote}</p>
         <button
           class="os-discuss"
           disabled
@@ -40,10 +50,33 @@ function QueueCard(props: { item: QueueItem }) {
           Discuss <ArrowRight />
         </button>
       </div>
+      <Show when={props.item.tags.length}>
+        <div class="os-tags">
+          <For each={props.item.tags}>
+            {(tag) => <span class="os-tag">{tag}</span>}
+          </For>
+        </div>
+      </Show>
       <div class="os-queue-actions">
-        <a class="os-doi" href="#">
-          {props.item.doi}
-        </a>
+        <Show
+          when={doiLabel(paper())}
+          fallback={<span class="os-doi-none">no doi</span>}
+        >
+          {(label) => (
+            <a
+              class="os-doi"
+              href={href() ?? "#"}
+              onClick={(e) => {
+                // Without this the webview navigates away from the app.
+                e.preventDefault();
+                const url = href();
+                if (url && inTauri) void openUrl(url);
+              }}
+            >
+              {label()}
+            </a>
+          )}
+        </Show>
         <Show
           when={verdict()}
           fallback={
@@ -75,7 +108,119 @@ function QueueCard(props: { item: QueueItem }) {
   );
 }
 
+/** What the agent is doing right now. Absent unless a run is in flight. */
+function RunTrace() {
+  // Newest first and bounded — this is a progress indicator, not a log viewer.
+  const recent = createMemo(() => run.trace.slice(-6).reverse());
+
+  return (
+    <Show when={run.status === "running"}>
+      <section class="os-trace">
+        <header class="os-trace-head">
+          <span class="os-trace-dot" />
+          <span class="os-meta flex-1">
+            working{run.model ? ` · ${run.model}` : ""}
+          </span>
+          <button class="os-undo" onClick={() => void cancelActiveRun()}>
+            stop
+          </button>
+        </header>
+        <For each={recent()}>
+          {(line) => (
+            <p
+              class="os-trace-line"
+              data-kind={line.kind}
+              data-ok={line.ok === false ? "false" : undefined}
+            >
+              {line.text}
+            </p>
+          )}
+        </For>
+      </section>
+    </Show>
+  );
+}
+
+/** Stands in for the card list when there is nothing to show yet. */
+function ReadingListEmpty() {
+  return (
+    <section class="os-blank">
+      <Show
+        when={agent.ready}
+        fallback={
+          <>
+            <p class="os-blank-title">Agent unavailable</p>
+            <p class="os-blank-body">
+              {agent.detail ?? "The agent could not be started."}
+            </p>
+            <p class="os-blank-body">
+              Set <code class="os-code">OPENROUTER_API_KEY</code> in the
+              environment the app is launched from, then reopen it.
+            </p>
+          </>
+        }
+      >
+        <Show
+          when={run.status === "failed"}
+          fallback={
+            <Show
+              when={run.status === "done"}
+              fallback={
+                <>
+                  <p class="os-blank-title">Nothing fetched yet</p>
+                  <p class="os-blank-body">
+                    Describe what you are looking for in the composer below. The
+                    agent searches the literature and files what it finds here,
+                    with its reasoning attached.
+                  </p>
+                </>
+              }
+            >
+              {/* The run did work and produced no cards. Whatever the agent
+                  said last is the only account of why, so show it rather than
+                  an empty list that reads as a crash. */}
+              <p class="os-blank-title">Nothing proposed</p>
+              <p class="os-blank-body">{run.message}</p>
+              <Show when={run.summary}>
+                {(summary) => (
+                  <p class="os-blank-body os-blank-quote">{summary()}</p>
+                )}
+              </Show>
+              {/* The whole trace, not the rolling tail: when the outcome is
+                  nothing, what it tried is the entire story. Failed calls are
+                  the ones that matter, so they keep their colour. */}
+              <details class="os-details">
+                <summary class="os-details-summary">
+                  what it did · {run.trace.length} steps
+                </summary>
+                <div class="os-details-body">
+                  <For each={run.trace}>
+                    {(line) => (
+                      <p
+                        class="os-trace-line"
+                        data-kind={line.kind}
+                        data-ok={line.ok === false ? "false" : undefined}
+                      >
+                        {line.text}
+                      </p>
+                    )}
+                  </For>
+                </div>
+              </details>
+            </Show>
+          }
+        >
+          <p class="os-blank-title">Run failed</p>
+          <p class="os-blank-body">{run.message}</p>
+        </Show>
+      </Show>
+    </section>
+  );
+}
+
 function ReadingList() {
+  onMount(() => void refreshAgentStatus());
+
   return (
     <section class="os-column">
       <header class="os-bar">
@@ -95,7 +240,22 @@ function ReadingList() {
           {pendingCount()} pending · {acceptedCount()} accepted
         </span>
       </header>
-      <For each={visibleQueue()}>{(item) => <QueueCard item={item} />}</For>
+
+      <RunTrace />
+
+      <Show when={run.candidates.length} fallback={<ReadingListEmpty />}>
+        <For each={visibleQueue()}>{(item) => <QueueCard item={item} />}</For>
+      </Show>
+
+      {/* A failure with candidates already on screen still needs saying — the
+          empty state is not there to say it. */}
+      <Show when={run.candidates.length > 0 && run.message}>
+        {(message) => (
+          <p class="os-runnote" data-failed={run.status === "failed"}>
+            {message()}
+          </p>
+        )}
+      </Show>
     </section>
   );
 }
@@ -163,9 +323,11 @@ export function Explore() {
     <div class="os-explore">
       <ReadingList />
       <section class="os-column">
+        {/* Still the placeholder corpus. Laying real candidates out needs
+            embeddings and a projection, which is its own slice. */}
         <header class="os-bar">
           <h2 class="os-bar-title flex-1">Relevance graph</h2>
-          <span class="os-meta">248 items</span>
+          <span class="os-meta">placeholder</span>
         </header>
         <div class="os-graph">
           <div class="os-graph-grid" />

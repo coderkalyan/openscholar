@@ -1,5 +1,6 @@
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 
+import { type Act } from "../api/agent";
 import {
   closeWindow,
   minimize,
@@ -7,7 +8,16 @@ import {
   type ResizeEdge,
 } from "../api/window";
 import { NAV_MODES } from "../data";
-import { composer, pendingCount, setAct, setUi, ui } from "../ui";
+import {
+  agent,
+  composer,
+  dispatchRun,
+  pendingCount,
+  run,
+  setAct,
+  setUi,
+  ui,
+} from "../ui";
 import { Explore } from "./Explore";
 
 /** Edges that drive manual resizing, since the window is undecorated. */
@@ -42,10 +52,15 @@ function Topbar(props: { onMaximize: () => void }) {
         OpenScholar
       </div>
       <div class="flex-1" data-tauri-drag-region />
-      <div class="os-status-pill">
+      <div class="os-status-pill" data-live={run.status === "running"}>
         <span class="os-status-dot" />
         <span class="text-[9px] tracking-[0.14em] uppercase">
-          2 agents running
+          <Show
+            when={run.status === "running"}
+            fallback={agent.ready ? "idle" : "no agent"}
+          >
+            exploring
+          </Show>
         </span>
       </div>
       <div class="os-wincontrols">
@@ -104,6 +119,27 @@ function Sidebar() {
 function Composer() {
   let input!: HTMLInputElement;
 
+  // Only Explore dispatches for now; the other tabs' acts have no runtime
+  // behind them yet.
+  const canDispatch = () =>
+    agent.ready &&
+    ui.mode === "graph" &&
+    run.status !== "running" &&
+    ui.draft.trim().length > 0;
+
+  const submit = () => {
+    if (!canDispatch()) return;
+    void dispatchRun(ui.draft.trim(), composer().act.key as Act);
+    setUi("draft", "");
+  };
+
+  const sendTitle = () => {
+    if (!agent.ready) return agent.detail ?? "The agent is not available";
+    if (ui.mode !== "graph") return "This tab is not implemented yet";
+    if (run.status === "running") return "A run is already in flight";
+    return undefined;
+  };
+
   return (
     <div class="os-composer">
       <div class="os-dispatch">
@@ -142,11 +178,15 @@ function Composer() {
           value={ui.draft}
           placeholder={composer().act.placeholder}
           onInput={(e) => setUi("draft", e.currentTarget.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") submit();
+          }}
         />
         <button
           class="os-send"
-          disabled
-          title="Retrieval is not implemented yet"
+          disabled={!canDispatch()}
+          title={sendTitle()}
+          onClick={submit}
         >
           {composer().act.btn} ⏎
         </button>

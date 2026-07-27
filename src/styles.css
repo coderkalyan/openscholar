@@ -71,8 +71,14 @@
     @apply hidden flex-none items-center gap-[7px] border-[1.5px] border-ink bg-paper px-2 py-[3px] md:flex;
   }
 
+  /* Static until something is actually running — a pulse that never stops
+     stops meaning anything. */
   .os-status-dot {
-    @apply block size-[5px] animate-run-pulse rounded-full bg-accent;
+    @apply block size-[5px] rounded-full bg-ink-mute;
+  }
+
+  .os-status-pill[data-live="true"] .os-status-dot {
+    @apply animate-run-pulse bg-accent;
   }
 
   /* ── custom titlebar controls (window is undecorated) ────────────────── */
@@ -328,6 +334,109 @@
 
   .os-undo {
     @apply cursor-pointer text-[9px] tracking-[0.08em] text-ink-mute uppercase hover:text-accent;
+  }
+
+  /* The agent's own labels for a paper: subject area, method, role in the
+     argument. Muted, because they are the least load-bearing thing on a card. */
+  .os-tags {
+    @apply mt-[3px] flex flex-wrap gap-[4px];
+  }
+
+  .os-tag {
+    @apply border border-ink/25 px-[5px] py-px text-[8.5px] tracking-[0.06em] text-ink-mute lowercase;
+  }
+
+  .os-doi-none {
+    @apply mr-auto text-[9.5px] text-ink-mute;
+  }
+
+  /* ── explore: run trace ──────────────────────────────────────────────── */
+  /* What the agent is doing, while it does it. Deliberately quiet: it is
+     scaffolding around the result, not the result. */
+  .os-trace {
+    @apply flex flex-col gap-[2px] border-[1.5px] border-dashed border-ink/40 bg-card/60 px-3 py-2;
+  }
+
+  .os-trace-head {
+    @apply mb-[2px] flex items-center gap-[6px];
+  }
+
+  .os-trace-dot {
+    @apply h-[6px] w-[6px] flex-none rounded-full bg-accent;
+    animation: os-pulse 1.4s ease-in-out infinite;
+  }
+
+  @keyframes os-pulse {
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  .os-trace-line {
+    @apply truncate text-[10px] leading-[1.5] text-ink-soft;
+  }
+
+  .os-trace-line[data-kind="thought"] {
+    @apply font-serif text-[11.5px] text-ink italic;
+  }
+
+  .os-trace-line[data-kind="call"] {
+    @apply text-ink-mute;
+  }
+
+  .os-trace-line[data-ok="false"] {
+    @apply text-accent;
+  }
+
+  /* ── explore: empty and terminal states ──────────────────────────────── */
+  .os-blank {
+    @apply flex flex-col gap-[6px] border-[1.5px] border-dashed border-ink/40 px-4 py-6;
+  }
+
+  .os-blank-title {
+    @apply font-display text-[12px] font-extrabold tracking-[0.1em] uppercase;
+  }
+
+  .os-blank-body {
+    @apply max-w-[52ch] font-serif text-[13px] leading-[1.45] text-ink-soft;
+  }
+
+  /* The agent's own words, marked as a quotation so they are not mistaken for
+     the app's copy. */
+  .os-blank-quote {
+    @apply border-l-2 border-accent/40 pl-3 text-ink italic;
+  }
+
+  .os-details {
+    @apply mt-1 border-[1.5px] border-dashed border-ink/30 px-3 py-2;
+  }
+
+  .os-details-summary {
+    @apply cursor-pointer text-[9px] tracking-[0.1em] text-ink-mute uppercase hover:text-accent;
+  }
+
+  /* Bounded: a long run should not push the composer off the screen. */
+  .os-details-body {
+    @apply mt-2 flex max-h-64 flex-col gap-[2px] overflow-y-auto;
+  }
+
+  /* Inside the details panel the lines are the content, so let them wrap. */
+  .os-details-body .os-trace-line {
+    @apply break-words whitespace-normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .os-code {
+    @apply border border-ink/25 bg-card px-[4px] py-px font-mono text-[11px];
+  }
+
+  .os-runnote {
+    @apply text-[10px] tracking-[0.06em] text-ink-mute uppercase;
+  }
+
+  .os-runnote[data-failed="true"] {
+    @apply text-accent;
   }
 
   /* ── explore: relevance graph ────────────────────────────────────────── */

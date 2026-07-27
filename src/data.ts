@@ -22,21 +22,6 @@ export interface Paper {
   note: string;
 }
 
-export interface QueueItem {
-  id: string;
-  title: string;
-  authors: string;
-  venue: string;
-  arxiv: string;
-  doi: string;
-  status: string;
-  tags: string[];
-  /** Neutral one-line summary of the result itself. Truncated in the card. */
-  why: string;
-  /** The reading agent's take on why it matters here. Truncated in the card. */
-  agent: string;
-}
-
 export const NAV_MODES: NavMode[] = [
   { key: "graph", label: "Explore", badge: "", enabled: true },
   { key: "thread", label: "Thread", badge: "6", enabled: false },
@@ -142,89 +127,6 @@ export const edgePairs: [number, number][] = [
   [5, 2],
   [7, 3],
   [4, 7],
-];
-
-export const queueItems: QueueItem[] = [
-  {
-    id: "q1",
-    title:
-      "Coordinated grid and place cell replay during rest and cue-driven reactivation of remote places",
-    authors: "H. F. Ólafsdóttir, D. Bush, C. Barry",
-    venue: "Nat. Neurosci. 21(4), 2018",
-    arxiv: "arXiv:1803.09112",
-    doi: "doi:10.1038/s41593-018-0108-2",
-    status: "in library · unread",
-    tags: ["q-bio.NC", "replay", "blocks §2"],
-    why: "Grid and place cell replay is coordinated during rest, and remote place representations reactivate when an external sensory cue is presented.",
-    agent:
-      "The one result in your library the refresh account has to explain away — cue, not staleness, sets the schedule. Blocks §2 until you read it.",
-  },
-  {
-    id: "q2",
-    title: "Prioritized memory access explains planning and hippocampal replay",
-    authors: "M. G. Mattar, N. D. Daw",
-    venue: "Nat. Neurosci. 21(11), 2018",
-    arxiv: "arXiv:1806.02864",
-    doi: "doi:10.1038/s41593-018-0232-z",
-    status: "cited ×4",
-    tags: ["q-bio.NC", "gain × need"],
-    why: "Replay order is predicted by the utility of a memory access, factored into a gain term and a need term.",
-    agent:
-      "Source of the framing §2 rests on. The need term is the half that maps onto the SR — reread before you narrow the claim.",
-  },
-  {
-    id: "q3",
-    title:
-      "Brain-inspired replay for continual learning with artificial neural networks",
-    authors: "G. M. van de Ven, H. T. Siegelmann, A. S. Tolias",
-    venue: "Nat. Commun. 11, 2020",
-    arxiv: "arXiv:1809.10635",
-    doi: "doi:10.1038/s41467-020-17866-1",
-    status: "not in library",
-    tags: ["cs.LG", "q-bio.NC"],
-    why: "A generative model replays internally sampled experience, letting a network learn new tasks without storing old data.",
-    agent:
-      "Not in your library. Refresh appearing independently in engineering is the strongest version of your discussion section.",
-  },
-  {
-    id: "q4",
-    title: "Prioritized experience replay",
-    authors: "T. Schaul, J. Quan, I. Antonoglou, D. Silver",
-    venue: "ICLR 2016",
-    arxiv: "arXiv:1511.05952",
-    doi: "doi:10.48550/arXiv.1511.05952",
-    status: "in library · skimmed",
-    tags: ["cs.LG", "TD framing"],
-    why: "Sampling transitions in proportion to TD error rather than uniformly makes replay-based learning substantially faster.",
-    agent:
-      "The framing branch B died on. Cite as precedent, not as support — the ordering it predicts is the one your data contradicts.",
-  },
-  {
-    id: "q5",
-    title: "The hippocampus as a predictive map",
-    authors: "K. L. Stachenfeld, M. M. Botvinick, S. J. Gershman",
-    venue: "Nat. Neurosci. 20(11), 2017",
-    arxiv: "arXiv:1701.03448",
-    doi: "doi:10.1038/nn.4650",
-    status: "cited ×3",
-    tags: ["q-bio.NC", "SR"],
-    why: "Hippocampal place fields are better described as predictive successor representations than as spatial distance codes.",
-    agent:
-      "Carries the SR half of the identity on its own. Already cited three times; the safest load-bearing reference you have.",
-  },
-  {
-    id: "q6",
-    title: "The successor representation in human reinforcement learning",
-    authors: "I. Momennejad, E. M. Russek, J. H. Cheong, et al.",
-    venue: "Nat. Hum. Behav. 1, 2017",
-    arxiv: "arXiv:1708.00098",
-    doi: "doi:10.1038/s41562-017-0180-8",
-    status: "cited ×1",
-    tags: ["q-bio.NC", "thin support"],
-    why: "Human behavioural revaluation data are consistent with learning a successor representation rather than a full model.",
-    agent:
-      "One behavioural study currently holding a framework claim. The ledger flagged §2 as thin here — either widen or narrow the wording.",
-  },
 ];
 
 /** One dispatch mode within a composer — what the send button will actually do. */

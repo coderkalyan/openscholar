@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Cargo, now that the workspace root is here rather than in src-tauri
+/target/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

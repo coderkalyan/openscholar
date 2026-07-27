@@ -18,8 +18,17 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+# The desktop shell is an adapter over os-agent, not its owner. Nothing under
+# crates/ knows this file exists, which is what keeps a headless server for the
+# mobile client a matter of writing a second adapter rather than untangling one.
+os-agent = { workspace = true }
+os-core = { workspace = true }
+os-llm = { workspace = true }
+
 tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+tokio = { workspace = true }
+tracing = { workspace = true }
 

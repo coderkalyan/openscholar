@@ -1,0 +1,33 @@
+[workspace]
+resolver = "2"
+members = ["crates/*", "src-tauri"]
+
+# Nothing below this line may depend on `tauri`. The desktop shell is one
+# adapter over `os-agent::Runtime`; a headless server for the mobile client
+# will be another.
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+os-core = { path = "crates/os-core" }
+os-llm = { path = "crates/os-llm" }
+os-tools = { path = "crates/os-tools" }
+os-agent = { path = "crates/os-agent" }
+
+anyhow = "1"
+async-trait = "0.1"
+futures = "0.3"
+reqwest = { version = "0.12", default-features = false, features = [
+    "json",
+    "rustls-tls",
+] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+tokio-util = "0.7"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1", features = ["v4", "serde"] }
